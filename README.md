@@ -22,13 +22,13 @@ Not best for:
 With skills.sh:
 
 ```bash
-npx skills add https://github.com/omarben/weasyprint-pdf-skill --skill weasyprint-pdf-creation
+npx skills add https://github.com/slapash/weasyprint-pdf-skill --skill weasyprint-pdf-creation
 ```
 
 Or clone/read directly:
 
 ```bash
-git clone https://github.com/omarben/weasyprint-pdf-skill.git
+git clone https://github.com/slapash/weasyprint-pdf-skill.git
 ```
 
 ## Quick demo
