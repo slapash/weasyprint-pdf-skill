@@ -1,6 +1,6 @@
 ---
 name: weasyprint-pdf-creation
-description: Use when creating designed PDFs from owned HTML/CSS templates with WeasyPrint. Covers invoice/report/doc templates, render scripts, Docker-friendly dependencies, artifact publishing, and QA checks for page size, warnings, overflow, and visual layout.
+description: Use when creating designed PDFs from owned HTML/CSS templates with WeasyPrint. Covers invoice/report/proposal/brief/receipt/statement templates, render scripts, example galleries, font guidance, and QA checks for page size, warnings, overflow, extraction, and visual layout.
 version: 1.0.0
 author: Omar Benaidy + Hermes Agent
 license: MIT
@@ -58,16 +58,30 @@ pdf-project/
   templates/
     invoice.html
     report.html
-    brief.html
+    proposal.html
+    one-page-brief.html
+    receipt.html
+    statement.html
   styles/
     print.css
   data/
     sample-invoice.json
+    sample-report.json
+    sample-proposal.json
   scripts/
     render_pdf.py
     qa_pdf.py
   outputs/
     .gitkeep
+  examples/
+    index.html
+    invoice.pdf
+    invoice.png
+  docs/
+    pdf-qa.md
+    template-rules.md
+  fonts/
+    README.md
   requirements.txt
   README.md
 ```
@@ -114,23 +128,6 @@ sudo apt-get install -y \
   libharfbuzz-subset0 \
   fontconfig \
   fonts-dejavu-core
-```
-
-### Docker baseline
-
-Use a slim image, install native render/font dependencies, pin WeasyPrint, and run the renderer from a mounted project directory.
-
-```dockerfile
-FROM python:3.11-slim
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 \
-    fontconfig fonts-dejavu-core \
-  && rm -rf /var/lib/apt/lists/*
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
-CMD ["python", "scripts/render_pdf.py", "--template", "templates/invoice.html", "--data", "data/sample-invoice.json", "--out", "outputs/invoice.pdf"]
 ```
 
 ## Template Rules
@@ -291,6 +288,16 @@ curl -fsSI https://artifacts.omarbenaidy.com/artifacts/pdf-lab/
 
 If using a different environment, any static host works: GitHub Pages, Cloudflare Pages, Netlify, nginx, S3, etc.
 
+## Font Guidance
+
+Fonts affect pagination and overflow. For reproducible PDFs:
+
+- define an explicit font stack
+- bundle or install production fonts
+- avoid relying on macOS-only fonts unless the renderer runs on macOS
+- re-run QA after font changes
+- keep `fonts/README.md` updated with chosen fonts and licenses
+
 ## Common Pitfalls
 
 1. **Treating browser CSS support as WeasyPrint CSS support.** WeasyPrint is excellent for print CSS, but not a full Chrome clone. Generate once early and read warnings.
@@ -303,14 +310,14 @@ If using a different environment, any static host works: GitHub Pages, Cloudflar
 
 5. **Unpinned renderer versions.** Rendering can change across WeasyPrint versions. Pin the version and re-check golden PDFs after upgrades.
 
-6. **No fonts in Docker.** Missing fonts change layout. Install known fonts and avoid relying on system-specific typography.
+6. **Unpinned fonts.** Missing or different fonts change layout. Install known fonts and avoid relying on system-specific typography.
 
 7. **Screenshot-only QA.** Screenshots are secondary. Check logs, page count, extracted text, browser console, and actual PDF availability.
 
 ## Verification Checklist
 
 - [ ] WeasyPrint version pinned
-- [ ] Native dependencies/fonts installed or Dockerized
+- [ ] Native dependencies/fonts installed and documented
 - [ ] Render command is repeatable
 - [ ] Render log has zero unexpected warnings
 - [ ] `pdfinfo` page count/size is expected
